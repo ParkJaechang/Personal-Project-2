@@ -35,8 +35,16 @@ This first code slice implements the local domain model only:
 - Telegram command parsing
 - One-shot watch session state transitions
 - Submission validation and queued job creation
+- Telegram long polling and command handling
+- Conservative SOOP status checking
+- JSON persistence for watch sessions and jobs
+- Continuous local runner for polling Telegram and watched broadcaster status
+- Manual media attachment and job status updates
+- Local media processing pipeline interfaces through audio extraction, transcription, summarization, and Markdown review output
+- Optional adapters for `faster-whisper` and Ollama-compatible local LLMs
+- CLI processing command for one `media_ready` job
 
-It intentionally does not start network integrations yet. That keeps behavior testable before adding Telegram, SOOP page checks, STT, and local LLM dependencies.
+It intentionally keeps network integrations dependency-light and injectable. Tests use fake Telegram and SOOP adapters; the runtime uses the Python standard library.
 
 ## Repository Handoff
 

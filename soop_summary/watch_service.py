@@ -32,6 +32,17 @@ class Notifier(Protocol):
         raise NotImplementedError
 
 
+class WatchRepository(Protocol):
+    def save(self, session: WatchSession) -> WatchSession:
+        raise NotImplementedError
+
+    def list_active(self) -> list[WatchSession]:
+        raise NotImplementedError
+
+    def list_all(self) -> list[WatchSession]:
+        raise NotImplementedError
+
+
 class MemoryWatchRepository:
     def __init__(self) -> None:
         self._sessions: dict[tuple[int, str], WatchSession] = {}
@@ -47,6 +58,9 @@ class MemoryWatchRepository:
             if session.state in {WAITING_FOR_LIVE, LIVE}
         ]
 
+    def list_all(self) -> list[WatchSession]:
+        return list(self._sessions.values())
+
 
 class RecordingNotifier:
     def __init__(self) -> None:
@@ -59,7 +73,7 @@ class RecordingNotifier:
 class WatchService:
     def __init__(
         self,
-        repository: MemoryWatchRepository,
+        repository: WatchRepository,
         status_provider: StatusProvider,
         notifier: Notifier,
     ) -> None:

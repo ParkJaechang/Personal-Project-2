@@ -44,13 +44,41 @@ python -m unittest discover -s tests -v
 Run a tiny local command parsing smoke test:
 
 ```powershell
-python -m soop_summary "/watch example_streamer"
+python -m soop_summary parse "/watch example_streamer"
+```
+
+Run one local bot tick after setting environment variables:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN="replace-me"
+$env:TELEGRAM_ALLOWED_CHAT_ID="123456789"
+python -m soop_summary poll-once
+```
+
+Run continuously on a PC:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN="replace-me"
+$env:TELEGRAM_ALLOWED_CHAT_ID="123456789"
+$env:LOOP_INTERVAL_SECONDS="30"
+python -m soop_summary run-loop
+```
+
+Process one `media_ready` job after `ffmpeg`, `faster-whisper`, and Ollama are configured:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN="replace-me"
+$env:FFMPEG_PATH="ffmpeg"
+$env:WHISPER_MODEL="small"
+$env:OLLAMA_MODEL="qwen2.5:7b"
+python -m soop_summary process-once
 ```
 
 ## Important Docs
 
 - `docs/project-brief.md`: product context, constraints, and handoff notes
 - `docs/backlog.md`: near-term work queue
+- `docs/telegram-smoke-test.md`: manual Telegram bot smoke test
 - `docs/superpowers/specs/2026-06-16-telegram-watch-mvp-design.md`: approved MVP design
 - `docs/superpowers/plans/2026-06-16-telegram-watch-mvp.md`: implementation plan
 
@@ -58,10 +86,21 @@ python -m soop_summary "/watch example_streamer"
 
 The current implementation is deliberately small and dependency-light. The core logic uses the Python standard library so another machine can run tests immediately after cloning.
 
+Implemented runtime pieces:
+
+- Telegram Bot API long polling through `TelegramApiClient` and `TelegramLongPoller`
+- `/watch`, `/status`, `/submit`, `/attach_media`, `/jobs` command handling
+- Conservative SOOP channel status checking through `SoopStatusProvider`
+- Minimum SOOP status polling interval through `SOOP_STATUS_MIN_INTERVAL_SECONDS`
+- JSON-backed watch and job repositories under `STATE_DIR`
+- Continuous local runner through `python -m soop_summary run-loop`
+- Manual media attachment and `media_ready` job workflow
+- ffmpeg audio extraction command wrapper for local media files
+- Processing pipeline interfaces for transcription, summarization, and Markdown review output
+- Optional `FasterWhisperTranscriber` and `OllamaSummarizer` adapters
+- `python -m soop_summary process-once` for one `media_ready` job
+
 Planned external dependencies for later phases:
 
-- Telegram bot runtime: `python-telegram-bot` or FastAPI webhook endpoint
 - Worker queue: Redis + RQ or Celery
-- Media processing: `ffmpeg`
-- STT: `faster-whisper`
-- Local LLM: Ollama or llama.cpp-compatible server
+- Review UI: FastAPI/Next.js or another local interface

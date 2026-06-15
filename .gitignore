@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 downloads/
+state/
 dist/
 build/
 *.egg-info/
