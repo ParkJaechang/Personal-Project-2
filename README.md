@@ -44,7 +44,15 @@ python -m unittest discover -s tests -v
 Run a tiny local command parsing smoke test:
 
 ```powershell
-python -m soop_summary "/watch example_streamer"
+python -m soop_summary parse "/watch example_streamer"
+```
+
+Run one local bot tick after setting environment variables:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN="replace-me"
+$env:TELEGRAM_ALLOWED_CHAT_ID="123456789"
+python -m soop_summary poll-once
 ```
 
 ## Important Docs
@@ -58,9 +66,15 @@ python -m soop_summary "/watch example_streamer"
 
 The current implementation is deliberately small and dependency-light. The core logic uses the Python standard library so another machine can run tests immediately after cloning.
 
+Implemented runtime pieces:
+
+- Telegram Bot API long polling through `TelegramApiClient` and `TelegramLongPoller`
+- `/watch`, `/status`, `/submit`, `/jobs` command handling
+- Conservative SOOP channel status checking through `SoopStatusProvider`
+- JSON-backed watch and job repositories under `STATE_DIR`
+
 Planned external dependencies for later phases:
 
-- Telegram bot runtime: `python-telegram-bot` or FastAPI webhook endpoint
 - Worker queue: Redis + RQ or Celery
 - Media processing: `ffmpeg`
 - STT: `faster-whisper`

@@ -13,6 +13,7 @@ The operator starts a one-shot watch with `/watch <broadcaster_id>`. The service
 - Local commits:
   - `a8b264e Initial Telegram watch MVP`
   - `acbc40f Document handoff and upload blocker`
+  - `0ef87cf Update handoff after GitHub upload`
 - Remote: `https://github.com/ParkJaechang/Personal-Project-2.git`
 - Remote is configured locally as `origin`, and `main` tracks `origin/main`.
 
@@ -30,6 +31,17 @@ The operator starts a one-shot watch with `/watch <broadcaster_id>`. The service
   - Accepts SOOP and legacy AfreecaTV hosts
   - Rejects non-SOOP links
   - Creates queued jobs
+- Telegram runtime:
+  - Long polling client maps Telegram Bot API updates
+  - Bot service handles `/watch`, `/status`, `/submit`, `/jobs`
+  - Optional `TELEGRAM_ALLOWED_CHAT_ID` restricts who can use the bot
+- Persistence:
+  - Watch sessions are stored in `STATE_DIR/watches.json`
+  - Jobs are stored in `STATE_DIR/jobs.json`
+- SOOP status:
+  - Channel pages are fetched from `https://ch.sooplive.co.kr/<broadcaster_id>`
+  - Explicit live/offline markers are parsed conservatively
+  - Fetch failures return `unknown`
 
 ## Verified
 
@@ -39,7 +51,7 @@ Run from `C:\Users\PJC\Documents\SOOP\Personal-Project-2`:
 python -m unittest discover -s tests -v
 ```
 
-Expected result: seven passing tests.
+Expected result: 26 passing tests.
 
 ## Continue From Another PC
 
@@ -53,7 +65,8 @@ git pull --ff-only
 3. Read `README.md`.
 4. Read `docs/project-brief.md`.
 5. Read `docs/backlog.md`.
-6. Continue with Telegram transport and a conservative SOOP status checker adapter.
+6. Copy `.env.example` to `.env` or set equivalent environment variables.
+7. Run one bot tick with `python -m soop_summary poll-once`.
 
 ## Important Constraint
 

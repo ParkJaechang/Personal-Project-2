@@ -6,12 +6,15 @@
 - Done: implement command parsing, watch session state transitions, and VOD submission job creation.
 - Done: commit the initial local state.
 - Done: create `ParkJaechang/Personal-Project-2` on GitHub and push this repository.
+- Done: add Telegram long polling and command handling.
+- Done: add conservative SOOP status checker adapter.
+- Done: add JSON persistence for watch sessions and jobs.
 
 ## Next
 
-- Add Telegram transport using long polling for local development.
-- Add a conservative SOOP status checker adapter.
-- Add persistent storage for watch sessions and jobs.
+- Add a continuous Windows runner around `python -m soop_summary poll-once`.
+- Add real Telegram smoke test notes after BotFather token is available.
+- Add throttling/backoff around SOOP status polling.
 
 ## Later
 

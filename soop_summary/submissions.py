@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 from urllib.parse import urlparse
 
 
@@ -19,15 +20,20 @@ class Job:
     status: str
 
 
-class SubmitService:
+class JobRepository(Protocol):
+    def add(self, chat_id: int, vod_url: str) -> Job:
+        raise NotImplementedError
+
+    def list_all(self) -> list[Job]:
+        raise NotImplementedError
+
+
+class MemoryJobRepository:
     def __init__(self) -> None:
         self._next_id = 1
-        self.jobs: list[Job] = []
+        self._jobs: list[Job] = []
 
-    def submit(self, chat_id: int, vod_url: str) -> Job:
-        if not _is_allowed_soop_url(vod_url):
-            raise ValueError("Only SOOP or legacy AfreecaTV VOD links are supported.")
-
+    def add(self, chat_id: int, vod_url: str) -> Job:
         job = Job(
             id=self._next_id,
             chat_id=chat_id,
@@ -35,8 +41,25 @@ class SubmitService:
             status="queued",
         )
         self._next_id += 1
-        self.jobs.append(job)
+        self._jobs.append(job)
         return job
+
+    def list_all(self) -> list[Job]:
+        return list(self._jobs)
+
+
+class SubmitService:
+    def __init__(self, repository: JobRepository | None = None) -> None:
+        self._repository = repository or MemoryJobRepository()
+
+    def submit(self, chat_id: int, vod_url: str) -> Job:
+        if not _is_allowed_soop_url(vod_url):
+            raise ValueError("Only SOOP or legacy AfreecaTV VOD links are supported.")
+
+        return self._repository.add(chat_id=chat_id, vod_url=vod_url)
+
+    def list_jobs(self) -> list[Job]:
+        return self._repository.list_all()
 
 
 def _is_allowed_soop_url(url: str) -> bool:
