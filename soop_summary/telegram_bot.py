@@ -6,6 +6,7 @@ from soop_summary.submissions import SubmitService
 from soop_summary.telegram_commands import parse_command
 from typing import Protocol
 
+from soop_summary.job_workflow import JobWorkflow
 from soop_summary.watch_service import WatchRepository, WatchService
 
 
@@ -43,12 +44,14 @@ class TelegramBotService:
         submit_service: SubmitService,
         telegram: TelegramSender,
         watch_repository: WatchRepository,
+        job_workflow: JobWorkflow | None = None,
         allowed_chat_ids: set[int] | None = None,
     ) -> None:
         self._watch_service = watch_service
         self._submit_service = submit_service
         self._telegram = telegram
         self._watch_repository = watch_repository
+        self._job_workflow = job_workflow or JobWorkflow(submit_service.repository)
         self._allowed_chat_ids = allowed_chat_ids
 
     def handle_text(self, chat_id: int, text: str) -> None:
@@ -73,9 +76,13 @@ class TelegramBotService:
             self._handle_jobs(chat_id)
             return
 
+        if command.name == "attach_media":
+            self._handle_attach_media(chat_id, command.args)
+            return
+
         self._telegram.send_message(
             chat_id,
-            "Unknown command. Use /watch <broadcaster_id>, /status, /submit <vod_url>, or /jobs.",
+            "Unknown command. Use /watch <broadcaster_id>, /status, /submit <vod_url>, /attach_media <job_id> <path>, or /jobs.",
         )
 
     def _handle_watch(self, chat_id: int, args: list[str]) -> None:
@@ -128,3 +135,28 @@ class TelegramBotService:
 
         lines = [f"- #{job.id}: {job.status} {job.vod_url}" for job in jobs]
         self._telegram.send_message(chat_id, "Jobs:\n" + "\n".join(lines))
+
+    def _handle_attach_media(self, chat_id: int, args: list[str]) -> None:
+        if len(args) < 2:
+            self._telegram.send_message(chat_id, "Usage: /attach_media <job_id> <local_media_path>")
+            return
+
+        try:
+            job_id = int(args[0])
+            media_path = " ".join(args[1:])
+            existing_job = self._find_job(job_id)
+            if existing_job.chat_id != chat_id:
+                self._telegram.send_message(chat_id, f"Job #{existing_job.id} belongs to another chat.")
+                return
+            job = self._job_workflow.attach_media(job_id=job_id, media_path=media_path)
+        except ValueError as exc:
+            self._telegram.send_message(chat_id, str(exc))
+            return
+
+        self._telegram.send_message(chat_id, f"Job #{job.id} is {job.status}: {job.media_path}")
+
+    def _find_job(self, job_id: int):
+        for job in self._submit_service.list_jobs():
+            if job.id == job_id:
+                return job
+        raise ValueError(f"Job #{job_id} was not found.")

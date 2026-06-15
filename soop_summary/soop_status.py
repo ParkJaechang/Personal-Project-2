@@ -1,11 +1,17 @@
 from __future__ import annotations
 
-from typing import Callable
+from time import monotonic as default_monotonic
+from typing import Callable, Protocol
 from urllib import request
 from urllib.parse import quote
 
 
 FetchText = Callable[[str], str]
+
+
+class StatusProviderLike(Protocol):
+    def get_status(self, broadcaster_id: str) -> str:
+        raise NotImplementedError
 
 
 class SoopStatusProvider:
@@ -33,6 +39,31 @@ class SoopStatusProvider:
     def _channel_url(self, broadcaster_id: str) -> str:
         safe_id = quote(broadcaster_id.strip(), safe="")
         return f"{self._base_url}/{safe_id}"
+
+
+class ThrottledStatusProvider:
+    def __init__(
+        self,
+        inner: StatusProviderLike,
+        min_interval_seconds: int,
+        monotonic: Callable[[], float] = default_monotonic,
+    ) -> None:
+        self._inner = inner
+        self._min_interval_seconds = min_interval_seconds
+        self._monotonic = monotonic
+        self._cache: dict[str, tuple[float, str]] = {}
+
+    def get_status(self, broadcaster_id: str) -> str:
+        now = self._monotonic()
+        cached = self._cache.get(broadcaster_id)
+        if cached is not None:
+            checked_at, status = cached
+            if now - checked_at < self._min_interval_seconds:
+                return status
+
+        status = self._inner.get_status(broadcaster_id)
+        self._cache[broadcaster_id] = (now, status)
+        return status
 
 
 _LIVE_MARKERS = (

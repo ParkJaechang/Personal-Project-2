@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from soop_summary.soop_status import SoopStatusProvider
+from soop_summary.soop_status import SoopStatusProvider, ThrottledStatusProvider
 
 
 class SoopStatusProviderTests(TestCase):
@@ -34,3 +34,45 @@ class SoopStatusProviderTests(TestCase):
         provider.get_status("streamer123")
 
         self.assertEqual(seen_urls, ["https://ch.sooplive.co.kr/streamer123"])
+
+    def test_throttled_provider_reuses_cached_status_inside_interval(self):
+        calls = []
+
+        class InnerProvider:
+            def get_status(self, broadcaster_id):
+                calls.append(broadcaster_id)
+                return "live"
+
+        now = [100.0]
+        provider = ThrottledStatusProvider(
+            InnerProvider(),
+            min_interval_seconds=30,
+            monotonic=lambda: now[0],
+        )
+
+        self.assertEqual(provider.get_status("streamer123"), "live")
+        now[0] = 120.0
+        self.assertEqual(provider.get_status("streamer123"), "live")
+
+        self.assertEqual(calls, ["streamer123"])
+
+    def test_throttled_provider_refreshes_after_interval(self):
+        calls = []
+
+        class InnerProvider:
+            def get_status(self, broadcaster_id):
+                calls.append(broadcaster_id)
+                return "offline"
+
+        now = [100.0]
+        provider = ThrottledStatusProvider(
+            InnerProvider(),
+            min_interval_seconds=30,
+            monotonic=lambda: now[0],
+        )
+
+        provider.get_status("streamer123")
+        now[0] = 131.0
+        provider.get_status("streamer123")
+
+        self.assertEqual(calls, ["streamer123", "streamer123"])

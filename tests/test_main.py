@@ -13,3 +13,11 @@ class MainTests(TestCase):
     def test_unknown_cli_command_is_rejected(self):
         with redirect_stdout(StringIO()):
             self.assertEqual(main(["unknown"]), 2)
+
+    def test_run_loop_requires_environment(self):
+        with redirect_stdout(StringIO()):
+            self.assertEqual(main(["run-loop"]), 1)
+
+    def test_process_once_requires_environment(self):
+        with redirect_stdout(StringIO()):
+            self.assertEqual(main(["process-once"]), 1)

@@ -63,6 +63,15 @@ class JsonJobRepository:
     def list_all(self) -> list[Job]:
         return [_job_from_dict(item) for item in self._read()]
 
+    def update(self, job: Job) -> Job:
+        jobs = self.list_all()
+        for index, stored in enumerate(jobs):
+            if stored.id == job.id:
+                jobs[index] = job
+                self._write([_job_to_dict(item) for item in jobs])
+                return job
+        raise ValueError(f"Job #{job.id} was not found.")
+
     def _read(self) -> list[dict[str, Any]]:
         if not self._path.exists():
             return []
@@ -97,6 +106,11 @@ def _job_to_dict(job: Job) -> dict[str, Any]:
         "chat_id": job.chat_id,
         "vod_url": job.vod_url,
         "status": job.status,
+        "media_path": job.media_path,
+        "audio_path": job.audio_path,
+        "transcript_path": job.transcript_path,
+        "summary_path": job.summary_path,
+        "error_message": job.error_message,
     }
 
 
@@ -106,4 +120,9 @@ def _job_from_dict(item: dict[str, Any]) -> Job:
         chat_id=int(item["chat_id"]),
         vod_url=str(item["vod_url"]),
         status=str(item["status"]),
+        media_path=item.get("media_path"),
+        audio_path=item.get("audio_path"),
+        transcript_path=item.get("transcript_path"),
+        summary_path=item.get("summary_path"),
+        error_message=item.get("error_message"),
     )

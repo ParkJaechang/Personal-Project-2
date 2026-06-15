@@ -33,7 +33,7 @@ The operator starts a one-shot watch with `/watch <broadcaster_id>`. The service
   - Creates queued jobs
 - Telegram runtime:
   - Long polling client maps Telegram Bot API updates
-  - Bot service handles `/watch`, `/status`, `/submit`, `/jobs`
+  - Bot service handles `/watch`, `/status`, `/submit`, `/attach_media`, `/jobs`
   - Optional `TELEGRAM_ALLOWED_CHAT_ID` restricts who can use the bot
 - Persistence:
   - Watch sessions are stored in `STATE_DIR/watches.json`
@@ -42,6 +42,18 @@ The operator starts a one-shot watch with `/watch <broadcaster_id>`. The service
   - Channel pages are fetched from `https://ch.sooplive.co.kr/<broadcaster_id>`
   - Explicit live/offline markers are parsed conservatively
   - Fetch failures return `unknown`
+- Runner:
+  - `python -m soop_summary poll-once` performs one Telegram poll and one watch-status poll
+  - `python -m soop_summary run-loop` repeats the same tick every `LOOP_INTERVAL_SECONDS`
+  - `SOOP_STATUS_MIN_INTERVAL_SECONDS` throttles repeated status fetches per broadcaster
+- Processing:
+  - `/attach_media <job_id> <local_media_path>` marks a queued job as `media_ready`
+  - `FfmpegAudioExtractor` builds and runs local audio extraction commands
+  - `JobProcessor` processes `media_ready` jobs through extractor/transcriber/summarizer/review-writer interfaces
+  - `MarkdownReviewWriter` creates a review file with summary, timeline, and transcript
+  - `FasterWhisperTranscriber` lazily loads `faster-whisper`
+  - `OllamaSummarizer` calls an Ollama-compatible `/api/generate` endpoint
+  - `python -m soop_summary process-once` processes one `media_ready` job
 
 ## Verified
 
@@ -51,7 +63,7 @@ Run from `C:\Users\PJC\Documents\SOOP\Personal-Project-2`:
 python -m unittest discover -s tests -v
 ```
 
-Expected result: 26 passing tests.
+Expected result: 47 passing tests.
 
 ## Continue From Another PC
 
@@ -67,6 +79,10 @@ git pull --ff-only
 5. Read `docs/backlog.md`.
 6. Copy `.env.example` to `.env` or set equivalent environment variables.
 7. Run one bot tick with `python -m soop_summary poll-once`.
+8. For continuous local use, run `python -m soop_summary run-loop`.
+9. Follow `docs/telegram-smoke-test.md` for a manual Telegram check.
+10. After submitting a VOD link, attach a local media file with `/attach_media <job_id> <path>`.
+11. Configure `ffmpeg`, `faster-whisper`, and Ollama, then run `python -m soop_summary process-once`.
 
 ## Important Constraint
 

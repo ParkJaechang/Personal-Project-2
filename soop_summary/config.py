@@ -12,6 +12,12 @@ class AppConfig:
     allowed_chat_ids: set[int] | None
     state_dir: Path
     poll_timeout_seconds: int
+    loop_interval_seconds: int = 30
+    soop_status_min_interval_seconds: int = 60
+    ffmpeg_path: str = "ffmpeg"
+    whisper_model: str = "small"
+    ollama_model: str = "qwen2.5:7b"
+    ollama_endpoint: str = "http://localhost:11434/api/generate"
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "AppConfig":
@@ -27,6 +33,17 @@ class AppConfig:
             ),
             state_dir=Path(values.get("STATE_DIR", "state")),
             poll_timeout_seconds=int(values.get("POLL_TIMEOUT_SECONDS", "30")),
+            loop_interval_seconds=int(values.get("LOOP_INTERVAL_SECONDS", "30")),
+            soop_status_min_interval_seconds=int(
+                values.get("SOOP_STATUS_MIN_INTERVAL_SECONDS", "60"),
+            ),
+            ffmpeg_path=values.get("FFMPEG_PATH", "ffmpeg"),
+            whisper_model=values.get("WHISPER_MODEL", "small"),
+            ollama_model=values.get("OLLAMA_MODEL", "qwen2.5:7b"),
+            ollama_endpoint=values.get(
+                "OLLAMA_ENDPOINT",
+                "http://localhost:11434/api/generate",
+            ),
         )
 
 

@@ -64,9 +64,27 @@ class TelegramBotServiceTests(TestCase):
 
         self.assertIn("streamer123", telegram.messages[-1].text)
 
+    def test_attach_media_command_marks_job_media_ready(self):
+        bot, telegram = self.build_bot()
+        bot.handle_text(chat_id=100, text="/submit https://vod.sooplive.co.kr/player/123")
+
+        bot.handle_text(chat_id=100, text="/attach_media 1 C:/vods/123.mp4")
+
+        self.assertIn("media_ready", telegram.messages[-1].text)
+
     def test_unauthorized_chat_is_ignored(self):
         bot, telegram = self.build_bot(allowed_chat_ids={100})
 
         bot.handle_text(chat_id=999, text="/watch streamer123")
 
         self.assertEqual(telegram.messages, [])
+
+    def test_attach_media_cannot_update_another_chats_job(self):
+        bot, telegram = self.build_bot()
+        bot.handle_text(chat_id=100, text="/submit https://vod.sooplive.co.kr/player/123")
+
+        bot.handle_text(chat_id=999, text="/attach_media 1 C:/vods/123.mp4")
+        bot.handle_text(chat_id=100, text="/jobs")
+
+        self.assertIn("belongs to another chat", telegram.messages[-2].text)
+        self.assertIn("queued", telegram.messages[-1].text)
