@@ -48,6 +48,6 @@ A new worker on another PC should start here:
 4. Run `python -m unittest discover -s tests -v`.
 5. Continue from `docs/superpowers/plans/2026-06-16-telegram-watch-mvp.md`.
 
-## Known Blocker
+## Repository Status
 
-The local machine does not have GitHub CLI installed, and the connected GitHub app currently exposes repository/file/PR tools for existing repositories but not a create-repository tool. Create `ParkJaechang/Personal-Project-2` manually or provide a GitHub token/CLI auth, then push `C:\Users\PJC\Documents\SOOP\Personal-Project-2`.
+The repository is available at `https://github.com/ParkJaechang/Personal-Project-2`. Local `main` tracks `origin/main`.

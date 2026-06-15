@@ -25,13 +25,13 @@ This repository is being prepared locally in:
 C:\Users\PJC\Documents\SOOP\Personal-Project-2
 ```
 
-It is intended to be pushed to:
+GitHub remote:
 
 ```text
 ParkJaechang/Personal-Project-2
 ```
 
-GitHub repository creation is blocked until a repository-creation-capable credential or tool is available. The current GitHub connector can access existing repositories but does not expose repository creation.
+The local `main` branch is pushed to `origin/main`.
 
 ## Quick Start
 

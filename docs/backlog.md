@@ -5,7 +5,7 @@
 - Done: create the local project skeleton and handoff docs.
 - Done: implement command parsing, watch session state transitions, and VOD submission job creation.
 - Done: commit the initial local state.
-- Blocked: create `ParkJaechang/Personal-Project-2` on GitHub and push this repository.
+- Done: create `ParkJaechang/Personal-Project-2` on GitHub and push this repository.
 
 ## Next
 

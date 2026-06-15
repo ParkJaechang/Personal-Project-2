@@ -12,9 +12,9 @@ The operator starts a one-shot watch with `/watch <broadcaster_id>`. The service
 - Branch: `main`
 - Local commits:
   - `a8b264e Initial Telegram watch MVP`
-- Intended remote: `https://github.com/ParkJaechang/Personal-Project-2.git`
-- Remote is configured locally as `origin`.
-- Push is blocked because GitHub reports `Repository not found`.
+  - `acbc40f Document handoff and upload blocker`
+- Remote: `https://github.com/ParkJaechang/Personal-Project-2.git`
+- Remote is configured locally as `origin`, and `main` tracks `origin/main`.
 
 ## Implemented
 
@@ -43,11 +43,11 @@ Expected result: seven passing tests.
 
 ## Continue From Another PC
 
-1. Create `ParkJaechang/Personal-Project-2` on GitHub if it does not exist.
-2. Push this local repository:
+1. Clone or open `https://github.com/ParkJaechang/Personal-Project-2`.
+2. Pull the latest `main` branch:
 
 ```powershell
-git push -u origin main
+git pull --ff-only
 ```
 
 3. Read `README.md`.
