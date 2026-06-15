@@ -1,0 +1,6 @@
+[project]
+name = "personal-project-2"
+version = "0.1.0"
+description = "Telegram-first SOOP broadcast end alert and VOD summary workflow"
+requires-python = ">=3.12"
+dependencies = []
