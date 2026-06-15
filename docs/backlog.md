@@ -2,13 +2,13 @@
 
 ## Now
 
-- Create the local project skeleton and handoff docs.
-- Implement command parsing, watch session state transitions, and VOD submission job creation.
-- Commit the initial local state.
+- Done: create the local project skeleton and handoff docs.
+- Done: implement command parsing, watch session state transitions, and VOD submission job creation.
+- Done: commit the initial local state.
+- Blocked: create `ParkJaechang/Personal-Project-2` on GitHub and push this repository.
 
 ## Next
 
-- Create `ParkJaechang/Personal-Project-2` on GitHub and push this repository.
 - Add Telegram transport using long polling for local development.
 - Add a conservative SOOP status checker adapter.
 - Add persistent storage for watch sessions and jobs.
